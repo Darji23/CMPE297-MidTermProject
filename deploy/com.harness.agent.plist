@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- macOS launchd: replace REPO_PATH with the absolute path of this repo, then:
+     cp deploy/com.harness.agent.plist ~/Library/LaunchAgents/
+     launchctl load ~/Library/LaunchAgents/com.harness.agent.plist
+     stop: launchctl unload ~/Library/LaunchAgents/com.harness.agent.plist -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.harness.agent</string>
+  <key>WorkingDirectory</key><string>REPO_PATH</string>
+  <key>ProgramArguments</key>
+  <array><string>/usr/bin/env</string><string>python3</string><string>-m</string><string>harness.daemon</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>StandardOutPath</key><string>REPO_PATH/data/daemon.log</string>
+  <key>StandardErrorPath</key><string>REPO_PATH/data/daemon.log</string>
+</dict>
+</plist>

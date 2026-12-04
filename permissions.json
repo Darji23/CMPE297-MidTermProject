@@ -1,0 +1,11 @@
+{
+  "memory_write": "allow",
+  "list_timers": "allow",
+  "create_timer": "allow",
+  "cancel_timer": "allow",
+  "send_message": "allow",
+  "read_file": "allow",
+  "list_files": "allow",
+  "write_file": "ask",
+  "run_shell": "ask"
+}

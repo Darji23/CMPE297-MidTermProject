@@ -1,0 +1,18 @@
+# Linux systemd unit. Replace REPO_PATH and USER, then:
+#   sudo cp deploy/harness.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now harness
+#   journalctl -u harness -f
+[Unit]
+Description=Always-on agent harness
+After=network-online.target
+
+[Service]
+User=USER
+WorkingDirectory=REPO_PATH
+ExecStart=/usr/bin/env python3 -m harness.daemon
+Restart=on-failure
+RestartSec=30
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
