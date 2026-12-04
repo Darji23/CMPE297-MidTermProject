@@ -67,7 +67,7 @@ Check that your Fireworks model exists. Listing models is free:
 ```bash
 curl -s https://api.fireworks.ai/inference/v1/models -H "Authorization: Bearer $FIREWORKS_API_KEY" | python3 -m json.tool | grep '"id"'
 ```
-Pick a model that supports **function calling** (e.g. `llama-v3p3-70b-instruct`, a Qwen or DeepSeek instruct model) and put its full id in `FIREWORKS_MODEL`.
+Pick a model that supports **function calling** (default: `glm-5p3-flash`; run `python3 -m harness.probe` to see which models your key can use) and put its full id in `FIREWORKS_MODEL`.
 
 ## Run (3 terminals)
 

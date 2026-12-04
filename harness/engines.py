@@ -85,6 +85,8 @@ class FireworksEngine:
             last = i == config.MAX_LLM_CALLS_PER_EVENT - 1
             payload = {"model": config.FIREWORKS_MODEL, "messages": messages,
                        "max_tokens": config.MAX_OUTPUT_TOKENS, "temperature": 0.2}
+            if config.FIREWORKS_REASONING_EFFORT:
+                payload["reasoning_effort"] = config.FIREWORKS_REASONING_EFFORT
             if config.MAX_TOOL_CALLS_PER_EVENT > 0:
                 payload["tools"] = tools.SPECS     # tool calls on the final round are ignored
             size = len(json.dumps(payload))

@@ -51,7 +51,9 @@ FIREWORKS_API_KEY = os.environ.get("FIREWORKS_API_KEY", "")
 FIREWORKS_URL = os.environ.get(
     "FIREWORKS_URL", "https://api.fireworks.ai/inference/v1/chat/completions")
 FIREWORKS_MODEL = os.environ.get(
-    "FIREWORKS_MODEL", "accounts/fireworks/models/llama-v3p3-70b-instruct")
+    "FIREWORKS_MODEL", "accounts/fireworks/models/glm-5p3-flash")
+# For reasoning models (gpt-oss): low | medium | high. Empty = don't send the field.
+FIREWORKS_REASONING_EFFORT = os.environ.get("FIREWORKS_REASONING_EFFORT", "low")
 # USD per 1M tokens. Defaults are deliberately pessimistic so the local ledger
 # over-estimates spend (safe direction). Set to your model's real price if you like.
 PRICE_IN_PER_M = _f("PRICE_IN_PER_M", 0.90, 0.01, 20)

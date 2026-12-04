@@ -161,6 +161,11 @@ def execute(name: str, args, ctx: Ctx) -> str:
     if decision == "deny":
         return f"DENIED by permission policy: {name}"
     if decision == "ask":
+        dup = db.one("SELECT id FROM approvals WHERE status='pending' AND tool=? AND args=?",
+                     (name, json.dumps(args)))
+        if dup:  # same action already waiting: don't pile up duplicate requests
+            return (f"PENDING: this exact action is already waiting as approval #{dup['id']}. "
+                    "Do not retry. Tell the user to approve or deny it.")
         aid = db.x("INSERT INTO approvals(created_at, event_id, tool, args) VALUES(?,?,?,?)",
                    (db.iso(), ctx.event_id, name, json.dumps(args)))
         db.add_outbox(f"APPROVAL NEEDED #{aid}: {name} {json.dumps(args)[:400]}\n"

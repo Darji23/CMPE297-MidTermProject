@@ -20,7 +20,7 @@ COLORS = {"reply": "32", "agent": "36", "approval": "33", "system": "31", "error
 def show_outbox_rows(rows, mark_sent=True):
     for r in rows:
         c = COLORS.get(r["kind"], "0")
-        print(f"\033[{c}m[{r['created_at'][11:19]} {r['kind']} ev#{r['event_id']}]\033[0m {r['text']}")
+        print(f"\033[{c}m[{r['created_at'][11:19]} {r['kind']} ev#{r['event_id']}]\033[0m {r['text']}", flush=True)
         if mark_sent:
             db.x("UPDATE outbox SET status='sent' WHERE id=?", (r["id"],))
 
@@ -32,9 +32,28 @@ def table(rows, cols):
         print(" | ".join(str(r.get(c, ""))[:70].replace("\n", " ") for c in cols))
 
 
+CHAT_HELP = """commands inside chat (handled locally, never sent to the model, $0):
+  /approve N   /deny N   /approvals   /timers   /memory   /budget   /audit   /inbox   /help
+anything else is sent to the agent."""
+
+
 def cmd_chat():
+    import shlex
     print("chat with the agent (Ctrl-C to quit). The daemon must be running.")
+    print(CHAT_HELP)
+    # Chat shows outbox rows itself, independent of `watch` (it never marks them sent),
+    # so a running `watch` terminal can no longer "steal" a reply.
+    last = (db.one("SELECT COALESCE(MAX(id),0) m FROM outbox") or {"m": 0})["m"]
+
+    def flush():
+        nonlocal last
+        rows = db.q("SELECT * FROM outbox WHERE id>? ORDER BY id", (last,))
+        show_outbox_rows(rows, mark_sent=False)
+        if rows:
+            last = rows[-1]["id"]
+
     while True:
+        flush()  # timer fires / approval results that arrived while you were typing
         try:
             text = input("\nyou> ").strip()
         except (EOFError, KeyboardInterrupt):
@@ -42,22 +61,35 @@ def cmd_chat():
             return
         if not text:
             continue
-        eid = db.add_event("cli", text)
-        deadline = time.time() + 180
-        while time.time() < deadline:
-            show_outbox_rows(db.q("SELECT * FROM outbox WHERE status='pending' AND event_id=?"
-                                  " ORDER BY id", (eid,)))
-            ev = db.one("SELECT status FROM events WHERE id=?", (eid,))
-            if ev["status"] in ("done", "failed"):
-                show_outbox_rows(db.q("SELECT * FROM outbox WHERE status='pending' AND event_id=?",
-                                      (eid,)))
+        # local control commands: "/approve 2", or a pasted "python3 -m harness.agentctl approve 2"
+        for prefix in ("python3 -m harness.agentctl ", "python -m harness.agentctl ",
+                       "agentctl ", "/"):
+            if text.startswith(prefix):
+                argv = shlex.split(text[len(prefix):])
+                if not argv or argv[0] == "help" or argv[0] in ("chat", "watch"):
+                    print(CHAT_HELP)
+                else:
+                    try:
+                        main(argv)
+                    except SystemExit:
+                        print(CHAT_HELP)
                 break
-            time.sleep(0.5)
         else:
-            print("(no reply yet - is the daemon running / paused? check `agentctl budget`)")
+            eid = db.add_event("cli", text)
+            deadline = time.time() + 180
+            while time.time() < deadline:
+                flush()
+                ev = db.one("SELECT status FROM events WHERE id=?", (eid,))
+                if ev["status"] in ("done", "failed"):
+                    time.sleep(0.3)
+                    flush()
+                    break
+                time.sleep(0.5)
+            else:
+                print("(no reply yet - is the daemon running / paused? try /budget)")
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(prog="agentctl")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("say").add_argument("text", nargs="+")
@@ -72,7 +104,7 @@ def main():
     t.add_argument("name")
     t.add_argument("args", nargs="?", default="{}")
     t.add_argument("--event", type=int, required=True)
-    a = p.parse_args()
+    a = p.parse_args(argv)
 
     if a.cmd == "say":
         eid = db.add_event("cli", " ".join(a.text))
