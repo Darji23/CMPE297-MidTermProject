@@ -1,5 +1,13 @@
 # Always-On Agent Harness (minimal)
 
+## 🎥 Demo video
+
+**▶ Watch on YouTube: [VIDEO_LINK_HERE](VIDEO_LINK_HERE)**
+
+What the video covers: architecture walkthrough, a live demo of the inbox, timers, memory, permissions and outbox, restart survival, and the cost guards. The script is in [DEMO.md](DEMO.md).
+
+---
+
 A small personal agent that keeps running on a server or laptop. It shows the
 five parts such an agent needs, built around a swappable model engine:
 
