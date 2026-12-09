@@ -2,7 +2,7 @@
 
 ## 🎥 Demo video
 
-**▶ Watch on YouTube: [VIDEO_LINK_HERE](VIDEO_LINK_HERE)**
+**▶ Video Link: [Click Here](https://drive.google.com/file/d/1HtHhdhA7itSq5ujkTPKYqsMnIvdaC6Ap/view?usp=sharing)**
 
 What the video covers: architecture walkthrough, a live demo of the inbox, timers, memory, permissions and outbox, restart survival, and the cost guards. The script is in [DEMO.md](DEMO.md).
 
